@@ -1,5 +1,5 @@
 '''
-Modified: 20 February 2026
+Modified: 27 March 2026
 By: Ahmet Kaya
 
 Purpose: Run our Gamification Project
@@ -49,10 +49,21 @@ class Keypad():
                 if col.is_pressed:  # Check if the column button is pressed
                     # Calculate the key index based on row and column
                     index = i * len(self.cols) + j
-                    row.off() # Disable the current row
-                    time.sleep(0.25)
                     return self.keys[index]
+                    row.off() # Disable the current row
             row.off()
+            
+    # Wait until key is released
+    def key_pressed(self, keypress):
+        if keypress != None:
+            for row in self.rows:
+                row.on()  # Enable the current row
+                for col in self.cols:
+                    if col.is_pressed:  # Check if the column button is pressed
+                        # Wait until key is released
+                        while col.is_pressed:
+                            time.sleep(0.001)
+        
 
 # Main class that contains everything to run the project
 class PhoneBox():
@@ -87,13 +98,16 @@ class PhoneBox():
         self.lcd.move_to(0,1)
         self.lcd.putstr("min and hit #")
         keypresses = ""
-        keypress = self.keypad.keypress()
+        keypress = None
         while keypress != "#":
             if keypress != None:
                 keypresses += keypress
                 self.lcd.clear()
                 self.lcd.putstr(keypresses)
+            self.keypad.key_pressed(keypress)
             keypress = self.keypad.keypress()
+
+            
         
         self.time = int(keypresses)*60
         self.lcd.clear()
